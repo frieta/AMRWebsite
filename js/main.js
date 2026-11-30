@@ -278,10 +278,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const plantTourInviteCloseBtn = document.getElementById('plantTourInviteCloseBtn');
   const openPlantTourBtn = document.getElementById('openPlantTourBtn');
   const plantTourVideoCloseBtn = document.getElementById('plantTourVideoCloseBtn');
+  const plantTourVideoFullscreenBtn = document.getElementById('plantTourVideoFullscreenBtn');
   const plantTourVideoWrap = document.getElementById('plantTourVideoWrap');
   const plantTourVideoShell = document.getElementById('plantTourVideoShell');
   const plantTourRotateHint = document.getElementById('plantTourRotateHint');
-  const plantTourDriveLink = document.getElementById('plantTourDriveLink');
+  const plantTourYoutubeLink = document.getElementById('plantTourYoutubeLink');
   const plantTourDialogFallbackNote = document.getElementById('plantTourDialogFallbackNote');
   const plantTourQualityPopup = document.getElementById('plantTourQualityPopup');
   const plantTourQualityPopupCloseBtn = document.getElementById('plantTourQualityPopupCloseBtn');
@@ -373,10 +374,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const createPlantTourIframe = () => {
       plantTourVideoWrap.replaceChildren();
       const iframe = document.createElement('iframe');
-      iframe.title = 'Plant Tour - Google Drive video player';
-      iframe.src = 'https://drive.google.com/file/d/1T-ND2FX7iU-XZ3Lcn4VZ_kR-gRChYkO0/preview?autoplay=1';
+      iframe.title = 'Plant Tour - YouTube video player';
+      iframe.src = 'https://www.youtube.com/embed/N7pMqq8Ifkg?autoplay=1&playsinline=1&rel=0&modestbranding=1';
       iframe.loading = 'lazy';
-      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
       iframe.allowFullscreen = true;
       iframe.setAttribute('allowfullscreen', '');
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -437,7 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const titleHeight = outerHeight(document.getElementById('plantTourVideoTitle'));
       const messageHeight = outerHeight(document.getElementById('plantTourVideoMessage'));
-      const linkHeight = outerHeight(plantTourDriveLink);
+      const linkHeight = outerHeight(plantTourYoutubeLink);
       const rotateHintHeight = outerHeight(plantTourRotateHint);
       const closeRowHeight = outerHeight(plantTourVideoShell.querySelector('.plant-tour-video-close-row'));
       const cardPaddingHeight = getPx(cardStyles.paddingTop) + getPx(cardStyles.paddingBottom);
@@ -549,8 +550,9 @@ document.addEventListener('DOMContentLoaded', () => {
       updateRotateHint();
     };
 
-    const requestFullscreenForShell = () => {
-      if (!plantTourVideoShell || !isMobileVideoLayout()) return;
+    const requestFullscreenForShell = ({ force = false } = {}) => {
+      if (!plantTourVideoShell) return;
+      if (!force && !isMobileVideoLayout()) return;
 
       const request =
         plantTourVideoShell.requestFullscreen?.bind(plantTourVideoShell)
@@ -677,6 +679,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (plantTourVideoCloseBtn) {
       plantTourVideoCloseBtn.addEventListener('click', closePlantTourVideo);
+    }
+
+    if (plantTourVideoFullscreenBtn) {
+      plantTourVideoFullscreenBtn.addEventListener('click', () => {
+        requestFullscreenForShell({ force: true });
+      });
     }
 
     if (plantTourQualityPopupCloseBtn) {

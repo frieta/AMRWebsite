@@ -973,8 +973,30 @@ body.modal-open { overflow: hidden; }
 .plant-tour-video-close-row {
   display: flex;
   justify-content: flex-end;
+  gap: 0.45rem;
   position: relative;
   z-index: 4;
+}
+.plant-tour-video-fs-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.9);
+  color: var(--white);
+  font-size: 1.12rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  flex: 0 0 auto;
+  opacity: 1;
+}
+.plant-tour-video-fs-btn:hover {
+  background: var(--accent);
+}
+.plant-tour-video-fs-btn:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
 }
 .plant-tour-video-close-btn {
   position: static;
@@ -1079,12 +1101,16 @@ body.modal-open { overflow: hidden; }
 }
 
 @media (max-width: 480px) {
+  .plant-tour-video-fs-btn,
   .plant-tour-dialog-close {
     width: 36px;
     height: 36px;
     font-size: 1.5rem;
     top: auto;
     right: auto;
+  }
+  .plant-tour-video-fs-btn {
+    font-size: 1rem;
   }
   .plant-tour-dialog-actions {
     flex-direction: column;
