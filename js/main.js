@@ -443,16 +443,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const cardPaddingHeight = getPx(cardStyles.paddingTop) + getPx(cardStyles.paddingBottom);
       const shellGap = getPx(shellStyles.rowGap || shellStyles.gap);
 
-      const availableForVideo = viewportHeight
-        - viewportAllowance
-        - cardPaddingHeight
-        - titleHeight
-        - messageHeight
-        - linkHeight
-        - rotateHintHeight
-        - closeRowHeight
-        - (shellGap * 2)
-        - 12;
+      const fsElement = document.fullscreenElement || document.webkitFullscreenElement || null;
+      const isShellFullscreen = fsElement === plantTourVideoShell;
+
+      let availableForVideo;
+
+      if (isShellFullscreen) {
+        const shellRect = plantTourVideoShell.getBoundingClientRect();
+        const shellPadding = getPx(shellStyles.paddingTop) + getPx(shellStyles.paddingBottom);
+        availableForVideo = shellRect.height
+          - shellPadding
+          - closeRowHeight
+          - rotateHintHeight
+          - shellGap
+          - 8;
+      } else {
+        availableForVideo = viewportHeight
+          - viewportAllowance
+          - cardPaddingHeight
+          - titleHeight
+          - messageHeight
+          - linkHeight
+          - rotateHintHeight
+          - closeRowHeight
+          - (shellGap * 2)
+          - 12;
+      }
 
       const maxHeight = Math.max(160, availableForVideo);
       plantTourVideoWrap.style.setProperty('--plant-tour-video-max-height', `${maxHeight}px`);
@@ -606,6 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showQualityPopup();
       openDialog(plantTourVideoDialog);
       updatePlantTourVideoSize();
+      window.requestAnimationFrame(updatePlantTourVideoSize);
       updateRotateHint();
       if (plantTourVideoCloseBtn) plantTourVideoCloseBtn.focus();
     };
