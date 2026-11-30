@@ -281,6 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const plantTourVideoWrap = document.getElementById('plantTourVideoWrap');
   const plantTourVideoShell = document.getElementById('plantTourVideoShell');
   const plantTourRotateHint = document.getElementById('plantTourRotateHint');
+  const plantTourDriveLink = document.getElementById('plantTourDriveLink');
   const plantTourDialogFallbackNote = document.getElementById('plantTourDialogFallbackNote');
   const plantTourQualityPopup = document.getElementById('plantTourQualityPopup');
   const plantTourQualityPopupCloseBtn = document.getElementById('plantTourQualityPopupCloseBtn');
@@ -412,13 +413,48 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const updatePlantTourVideoSize = () => {
-      if (!plantTourVideoShell || !plantTourVideoWrap) return;
-      const shellHeight = plantTourVideoShell.clientHeight;
-      const closeRow = plantTourVideoShell.querySelector('.plant-tour-video-close-row');
-      const closeRowHeight = closeRow ? closeRow.offsetHeight : 0;
+      if (!plantTourVideoShell || !plantTourVideoWrap || !plantTourVideoDialog) return;
+
+      const card = plantTourVideoDialog.querySelector('.plant-tour-video-card');
+      if (!card) return;
+
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+      const mobileLayout = isMobileVideoLayout();
+      const viewportAllowance = mobileLayout ? 0 : 48;
+      const cardStyles = window.getComputedStyle(card);
       const shellStyles = window.getComputedStyle(plantTourVideoShell);
-      const gapValue = parseFloat(shellStyles.rowGap || shellStyles.gap || '0') || 0;
-      const maxHeight = Math.max(160, shellHeight - closeRowHeight - gapValue - 2);
+
+      const getPx = (value) => {
+        const parsed = Number.parseFloat(value || '0');
+        return Number.isFinite(parsed) ? parsed : 0;
+      };
+
+      const outerHeight = (element) => {
+        if (!element || element.hidden) return 0;
+        const styles = window.getComputedStyle(element);
+        return element.getBoundingClientRect().height + getPx(styles.marginTop) + getPx(styles.marginBottom);
+      };
+
+      const titleHeight = outerHeight(document.getElementById('plantTourVideoTitle'));
+      const messageHeight = outerHeight(document.getElementById('plantTourVideoMessage'));
+      const linkHeight = outerHeight(plantTourDriveLink);
+      const rotateHintHeight = outerHeight(plantTourRotateHint);
+      const closeRowHeight = outerHeight(plantTourVideoShell.querySelector('.plant-tour-video-close-row'));
+      const cardPaddingHeight = getPx(cardStyles.paddingTop) + getPx(cardStyles.paddingBottom);
+      const shellGap = getPx(shellStyles.rowGap || shellStyles.gap);
+
+      const availableForVideo = viewportHeight
+        - viewportAllowance
+        - cardPaddingHeight
+        - titleHeight
+        - messageHeight
+        - linkHeight
+        - rotateHintHeight
+        - closeRowHeight
+        - (shellGap * 2)
+        - 12;
+
+      const maxHeight = Math.max(160, availableForVideo);
       plantTourVideoWrap.style.setProperty('--plant-tour-video-max-height', `${maxHeight}px`);
     };
 
