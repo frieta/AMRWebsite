@@ -888,6 +888,20 @@ body.modal-open { overflow: hidden; }
   line-height: 1.4;
   color: var(--mid-gray);
 }
+.plant-tour-quality-note {
+  margin-top: 0.85rem;
+  margin-bottom: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--off-white);
+  color: var(--text);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.plant-tour-quality-note strong {
+  color: var(--primary-dark);
+}
 .plant-tour-video-card {
   max-width: 960px;
 }
