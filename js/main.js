@@ -366,9 +366,9 @@ document.addEventListener('DOMContentLoaded', () => {
       plantTourVideoWrap.replaceChildren();
       const iframe = document.createElement('iframe');
       iframe.title = 'Plant Tour';
-      iframe.src = 'https://drive.google.com/file/d/1T-ND2FX7iU-XZ3Lcn4VZ_kR-gRChYkO0/preview';
+      iframe.src = 'https://drive.google.com/file/d/1T-ND2FX7iU-XZ3Lcn4VZ_kR-gRChYkO0/preview?autoplay=1';
       iframe.loading = 'lazy';
-      iframe.allow = 'fullscreen; picture-in-picture';
+      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
       iframe.allowFullscreen = true;
       iframe.setAttribute('allowfullscreen', '');
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
