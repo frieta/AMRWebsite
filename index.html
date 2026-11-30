@@ -334,7 +334,10 @@
     <div class="plant-tour-video-wrap" id="plantTourVideoWrap">
       <!-- The Google Drive iframe is created only when the visitor chooses Watch Plant Tour. -->
     </div>
-    <p class="plant-tour-quality-note"><strong>Tip:</strong> For best viewing quality, open the player settings and select 720p.</p>
+    <div id="plantTourQualityPopup" class="plant-tour-quality-popup" role="status" aria-live="polite" hidden>
+      <p><strong>Tip:</strong> For best viewing quality, open the player settings and select 720p.</p>
+      <button type="button" id="plantTourQualityPopupCloseBtn" class="plant-tour-quality-popup-close" aria-label="Close quality tip">&times;</button>
+    </div>
     <!-- <a
       id="plantTourDriveLink"
       class="plant-tour-drive-link"
