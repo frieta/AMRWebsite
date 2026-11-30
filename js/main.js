@@ -279,6 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const openPlantTourBtn = document.getElementById('openPlantTourBtn');
   const plantTourVideoCloseBtn = document.getElementById('plantTourVideoCloseBtn');
   const plantTourVideoWrap = document.getElementById('plantTourVideoWrap');
+  const plantTourVideoShell = document.getElementById('plantTourVideoShell');
   const plantTourDialogFallbackNote = document.getElementById('plantTourDialogFallbackNote');
   const plantTourQualityPopup = document.getElementById('plantTourQualityPopup');
   const plantTourQualityPopupCloseBtn = document.getElementById('plantTourQualityPopupCloseBtn');
@@ -297,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let autoInviteOpen = false;
     let suppressInviteFocusReturn = false;
     let qualityPopupTimer = null;
+    let fullscreenEnteredByFeature = false;
 
     const getSessionValue = (key) => {
       try {
@@ -368,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const createPlantTourIframe = () => {
       plantTourVideoWrap.replaceChildren();
       const iframe = document.createElement('iframe');
-      iframe.title = 'Plant Tour';
+      iframe.title = 'Plant Tour - Google Drive video player';
       iframe.src = 'https://drive.google.com/file/d/1T-ND2FX7iU-XZ3Lcn4VZ_kR-gRChYkO0/preview?autoplay=1';
       iframe.loading = 'lazy';
       iframe.allow = 'autoplay; fullscreen; picture-in-picture';
@@ -407,15 +409,89 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 5500);
     };
 
+    const updatePlantTourVideoSize = () => {
+      if (!plantTourVideoShell || !plantTourVideoWrap) return;
+      const shellHeight = plantTourVideoShell.clientHeight;
+      const closeRow = plantTourVideoShell.querySelector('.plant-tour-video-close-row');
+      const closeRowHeight = closeRow ? closeRow.offsetHeight : 0;
+      const shellStyles = window.getComputedStyle(plantTourVideoShell);
+      const gapValue = parseFloat(shellStyles.rowGap || shellStyles.gap || '0') || 0;
+      const maxHeight = Math.max(160, shellHeight - closeRowHeight - gapValue - 2);
+      plantTourVideoWrap.style.setProperty('--plant-tour-video-max-height', `${maxHeight}px`);
+    };
+
+    const isMobileVideoLayout = () => {
+      return window.matchMedia('(max-width: 768px)').matches || window.matchMedia('(pointer: coarse)').matches;
+    };
+
+    const requestFullscreenForShell = () => {
+      if (!plantTourVideoShell || !isMobileVideoLayout()) return;
+
+      const request =
+        plantTourVideoShell.requestFullscreen?.bind(plantTourVideoShell)
+        || plantTourVideoShell.webkitRequestFullscreen?.bind(plantTourVideoShell)
+        || plantTourVideoShell.webkitRequestFullScreen?.bind(plantTourVideoShell)
+        || null;
+
+      if (!request) return;
+
+      try {
+        const maybePromise = request();
+        if (maybePromise && typeof maybePromise.then === 'function') {
+          maybePromise.then(() => {
+            fullscreenEnteredByFeature = true;
+          }).catch(() => {
+            fullscreenEnteredByFeature = false;
+          });
+        } else {
+          fullscreenEnteredByFeature = true;
+        }
+      } catch {
+        fullscreenEnteredByFeature = false;
+      }
+    };
+
+    const exitFeatureFullscreen = () => {
+      if (!fullscreenEnteredByFeature) return;
+      const fsElement = document.fullscreenElement || document.webkitFullscreenElement || null;
+      if (fsElement && fsElement !== plantTourVideoShell) {
+        fullscreenEnteredByFeature = false;
+        return;
+      }
+
+      const exit =
+        document.exitFullscreen?.bind(document)
+        || document.webkitExitFullscreen?.bind(document)
+        || document.webkitCancelFullScreen?.bind(document)
+        || null;
+
+      fullscreenEnteredByFeature = false;
+
+      if (!exit) return;
+
+      try {
+        const maybePromise = exit();
+        if (maybePromise && typeof maybePromise.catch === 'function') {
+          maybePromise.catch(() => {
+            // Ignore exit failures and keep modal close flow.
+          });
+        }
+      } catch {
+        // Ignore exit failures and keep modal close flow.
+      }
+    };
+
     const openPlantTourVideo = ({ opener = null } = {}) => {
       lastVideoOpener = opener || lastVideoOpener;
       createPlantTourIframe();
       showQualityPopup();
       openDialog(plantTourVideoDialog);
+      updatePlantTourVideoSize();
       if (plantTourVideoCloseBtn) plantTourVideoCloseBtn.focus();
     };
 
     const closePlantTourVideo = () => {
+      exitFeatureFullscreen();
       hideQualityPopup();
       removePlantTourIframe();
       closeDialog(plantTourVideoDialog, 'closed');
@@ -434,6 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
         suppressInviteFocusReturn = true;
         closeDialog(plantTourInviteDialog, 'watch');
         openPlantTourVideo({ opener: plantTourInviteWatchBtn });
+        requestFullscreenForShell();
         suppressInviteFocusReturn = false;
       });
     }
@@ -455,6 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (openPlantTourBtn) {
       openPlantTourBtn.addEventListener('click', () => {
         openPlantTourVideo({ opener: openPlantTourBtn });
+        requestFullscreenForShell();
       });
     }
 
@@ -491,6 +569,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     plantTourVideoDialog.addEventListener('close', () => {
+      exitFeatureFullscreen();
       hideQualityPopup();
       removePlantTourIframe();
 
@@ -499,6 +578,8 @@ document.addEventListener('DOMContentLoaded', () => {
         focusTarget.focus({ preventScroll: true });
       }
     });
+
+    window.addEventListener('resize', updatePlantTourVideoSize, { passive: true });
 
     if (!getSessionValue(PLANT_TOUR_SESSION_KEY)) {
       autoInviteOpen = true;
