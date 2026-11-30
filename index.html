@@ -244,6 +244,7 @@
       <div class="hero-actions">
         <a href="contact.html" class="btn btn-primary btn-lg">Partner With Us Today</a>
         <a href="services.html" class="btn btn-outline-light btn-lg">Explore Our Services</a>
+        <button type="button" class="btn btn-outline-light btn-lg" id="openPlantTourBtn">Watch Plant Tour</button>
       </div>
       <div class="hero-timed-progress">
         <div class="hero-timed-progress-bar" id="heroTimedProgress"></div>
@@ -311,6 +312,37 @@
     </div>
   </div>
 </section>
+
+<dialog id="plantTourInviteDialog" class="plant-tour-dialog plant-tour-invite-dialog" aria-labelledby="plantTourInviteTitle" aria-describedby="plantTourInviteMessage">
+  <div class="plant-tour-dialog-card">
+    <button type="button" class="plant-tour-dialog-close" id="plantTourInviteCloseBtn" aria-label="Close plant tour invitation">&times;</button>
+    <h2 id="plantTourInviteTitle">Take a Look Inside Our Plant</h2>
+    <p id="plantTourInviteMessage">Would you like to watch a short plant tour before browsing our website?</p>
+    <p id="plantTourDialogFallbackNote" class="plant-tour-fallback-note" hidden>Your browser has limited support for dialog popups. If needed, use the button below to continue.</p>
+    <div class="plant-tour-dialog-actions">
+      <button type="button" class="btn btn-primary" id="plantTourInviteWatchBtn">Watch Plant Tour</button>
+      <button type="button" class="btn btn-outline" id="plantTourInviteContinueBtn">Continue to Website</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="plantTourVideoDialog" class="plant-tour-dialog plant-tour-video-dialog" aria-labelledby="plantTourVideoTitle" aria-describedby="plantTourVideoMessage">
+  <div class="plant-tour-dialog-card plant-tour-video-card">
+    <button type="button" class="plant-tour-dialog-close" id="plantTourVideoCloseBtn" aria-label="Close plant tour video">&times;</button>
+    <h2 id="plantTourVideoTitle">Plant Tour Video</h2>
+    <p id="plantTourVideoMessage">Watch a quick tour of our facility.</p>
+    <div class="plant-tour-video-wrap" id="plantTourVideoWrap">
+      <!-- The Google Drive iframe is created only when the visitor chooses Watch Plant Tour. -->
+    </div>
+    <a
+      id="plantTourDriveLink"
+      class="plant-tour-drive-link"
+      href="https://drive.google.com/file/d/1T-ND2FX7iU-XZ3Lcn4VZ_kR-gRChYkO0/view?usp=sharing"
+      target="_blank"
+      rel="noopener noreferrer"
+    >Open video in Google Drive</a>
+  </div>
+</dialog>
 
 <!-- ========== TRUST & LEGACY ========== -->
 <section class="legacy-section">

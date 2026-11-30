@@ -816,6 +816,158 @@ body.vicinity-modal-open { overflow: hidden; }
 .equipment-modal-close:hover { background: var(--accent); }
 body.modal-open { overflow: hidden; }
 
+/* Plant Tour dialogs */
+.plant-tour-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  border: none;
+  border-radius: 20px;
+  padding: 0;
+  width: min(92vw, 760px);
+  max-width: 760px;
+  max-height: min(92vh, 920px);
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.plant-tour-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(3px);
+}
+.plant-tour-dialog-card {
+  position: relative;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  padding: 2rem;
+  max-height: min(88vh, 860px);
+  overflow: auto;
+}
+.plant-tour-dialog[open] .plant-tour-dialog-card {
+  animation: plantTourDialogFadeIn 0.2s ease-out;
+}
+.plant-tour-dialog-card h2 {
+  color: var(--primary-dark);
+  margin-bottom: 0.75rem;
+  padding-right: 2rem;
+}
+.plant-tour-dialog-card p {
+  margin-bottom: 1.25rem;
+  color: var(--text-light);
+}
+.plant-tour-dialog-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--white);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.plant-tour-dialog-close:hover {
+  background: var(--accent);
+}
+.plant-tour-dialog-actions {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+.plant-tour-fallback-note {
+  margin-top: -0.15rem;
+  margin-bottom: 0.95rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--mid-gray);
+}
+.plant-tour-video-card {
+  max-width: 960px;
+}
+.plant-tour-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+}
+.plant-tour-video-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.plant-tour-video-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 0.9rem;
+}
+.plant-tour-drive-link {
+  display: inline-flex;
+  margin-top: 0.9rem;
+}
+
+@keyframes plantTourDialogFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(0.6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plant-tour-dialog[open] .plant-tour-dialog-card {
+    animation: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .plant-tour-dialog {
+    width: min(94vw, 760px);
+  }
+  .plant-tour-dialog-card {
+    padding: 1.5rem;
+    border-radius: 16px;
+    max-height: 86vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .plant-tour-dialog {
+    width: min(96vw, 760px);
+  }
+  .plant-tour-dialog-card {
+    padding: 1.15rem;
+    border-radius: 14px;
+  }
+  .plant-tour-dialog-close {
+    width: 36px;
+    height: 36px;
+    font-size: 1.5rem;
+    top: 0.65rem;
+    right: 0.65rem;
+  }
+  .plant-tour-dialog-actions {
+    flex-direction: column;
+  }
+  .plant-tour-dialog-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 768px) {
   .equipment-modal-panel {
     grid-template-columns: 1fr;

@@ -269,6 +269,213 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // --- Home Page Plant Tour Invitation + Video ---
+  const isHomePage = currentPage === 'index.html';
+  const plantTourInviteDialog = document.getElementById('plantTourInviteDialog');
+  const plantTourVideoDialog = document.getElementById('plantTourVideoDialog');
+  const plantTourInviteWatchBtn = document.getElementById('plantTourInviteWatchBtn');
+  const plantTourInviteContinueBtn = document.getElementById('plantTourInviteContinueBtn');
+  const plantTourInviteCloseBtn = document.getElementById('plantTourInviteCloseBtn');
+  const openPlantTourBtn = document.getElementById('openPlantTourBtn');
+  const plantTourVideoCloseBtn = document.getElementById('plantTourVideoCloseBtn');
+  const plantTourVideoWrap = document.getElementById('plantTourVideoWrap');
+  const plantTourDialogFallbackNote = document.getElementById('plantTourDialogFallbackNote');
+
+  if (
+    isHomePage &&
+    plantTourInviteDialog &&
+    plantTourVideoDialog &&
+    plantTourVideoWrap
+  ) {
+    const PLANT_TOUR_SESSION_KEY = 'amrPlantTourInviteHandled';
+    const supportsDialogApi = typeof HTMLDialogElement !== 'undefined' && typeof plantTourInviteDialog.showModal === 'function';
+    const focusableSelector = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+    const logicalFocusTarget = openPlantTourBtn || document.querySelector('.hero-actions a, .header-cta .btn');
+    let lastVideoOpener = null;
+    let autoInviteOpen = false;
+    let suppressInviteFocusReturn = false;
+
+    const getSessionValue = (key) => {
+      try {
+        return sessionStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+
+    const setSessionValue = (key, value) => {
+      try {
+        sessionStorage.setItem(key, value);
+      } catch {
+        // Ignore storage failures in restricted environments.
+      }
+    };
+
+    const markInviteHandled = () => {
+      setSessionValue(PLANT_TOUR_SESSION_KEY, '1');
+    };
+
+    const openDialog = (dialogEl) => {
+      if (!dialogEl) return;
+      if (typeof dialogEl.showModal === 'function') {
+        if (!dialogEl.open) dialogEl.showModal();
+        return;
+      }
+      dialogEl.setAttribute('open', '');
+    };
+
+    const closeDialog = (dialogEl, returnValue = '') => {
+      if (!dialogEl || !dialogEl.open) return;
+      if (typeof dialogEl.close === 'function') {
+        dialogEl.close(returnValue);
+        return;
+      }
+      dialogEl.removeAttribute('open');
+    };
+
+    const trapFocusInDialog = (dialogEl) => {
+      if (!dialogEl) return;
+      dialogEl.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' || !dialogEl.open) return;
+
+        const focusable = Array.from(dialogEl.querySelectorAll(focusableSelector))
+          .filter((el) => el.offsetParent !== null || el === document.activeElement);
+
+        if (!focusable.length) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+    };
+
+    const returnFocusAfterInviteClose = () => {
+      if (logicalFocusTarget && typeof logicalFocusTarget.focus === 'function') {
+        logicalFocusTarget.focus({ preventScroll: true });
+      }
+    };
+
+    const createPlantTourIframe = () => {
+      plantTourVideoWrap.replaceChildren();
+      const iframe = document.createElement('iframe');
+      iframe.title = 'Plant Tour';
+      iframe.src = 'https://drive.google.com/file/d/1T-ND2FX7iU-XZ3Lcn4VZ_kR-gRChYkO0/preview';
+      iframe.loading = 'lazy';
+      iframe.allow = 'fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      plantTourVideoWrap.appendChild(iframe);
+    };
+
+    const removePlantTourIframe = () => {
+      plantTourVideoWrap.replaceChildren();
+    };
+
+    const openPlantTourVideo = ({ opener = null } = {}) => {
+      lastVideoOpener = opener || lastVideoOpener;
+      createPlantTourIframe();
+      openDialog(plantTourVideoDialog);
+      if (plantTourVideoCloseBtn) plantTourVideoCloseBtn.focus();
+    };
+
+    const closePlantTourVideo = () => {
+      removePlantTourIframe();
+      closeDialog(plantTourVideoDialog, 'closed');
+    };
+
+    if (plantTourDialogFallbackNote) {
+      plantTourDialogFallbackNote.hidden = supportsDialogApi;
+    }
+
+    trapFocusInDialog(plantTourInviteDialog);
+    trapFocusInDialog(plantTourVideoDialog);
+
+    if (plantTourInviteWatchBtn) {
+      plantTourInviteWatchBtn.addEventListener('click', () => {
+        markInviteHandled();
+        suppressInviteFocusReturn = true;
+        closeDialog(plantTourInviteDialog, 'watch');
+        openPlantTourVideo({ opener: plantTourInviteWatchBtn });
+        suppressInviteFocusReturn = false;
+      });
+    }
+
+    if (plantTourInviteContinueBtn) {
+      plantTourInviteContinueBtn.addEventListener('click', () => {
+        markInviteHandled();
+        closeDialog(plantTourInviteDialog, 'continue');
+      });
+    }
+
+    if (plantTourInviteCloseBtn) {
+      plantTourInviteCloseBtn.addEventListener('click', () => {
+        markInviteHandled();
+        closeDialog(plantTourInviteDialog, 'dismissed');
+      });
+    }
+
+    if (openPlantTourBtn) {
+      openPlantTourBtn.addEventListener('click', () => {
+        openPlantTourVideo({ opener: openPlantTourBtn });
+      });
+    }
+
+    if (plantTourVideoCloseBtn) {
+      plantTourVideoCloseBtn.addEventListener('click', closePlantTourVideo);
+    }
+
+    plantTourInviteDialog.addEventListener('cancel', () => {
+      markInviteHandled();
+    });
+
+    plantTourInviteDialog.addEventListener('click', (event) => {
+      if (event.target === plantTourInviteDialog) {
+        markInviteHandled();
+        closeDialog(plantTourInviteDialog, 'dismissed');
+      }
+    });
+
+    plantTourInviteDialog.addEventListener('close', () => {
+      if (autoInviteOpen && !suppressInviteFocusReturn && !plantTourVideoDialog.open) {
+        returnFocusAfterInviteClose();
+      }
+      autoInviteOpen = false;
+    });
+
+    plantTourVideoDialog.addEventListener('click', (event) => {
+      if (event.target === plantTourVideoDialog) {
+        closePlantTourVideo();
+      }
+    });
+
+    plantTourVideoDialog.addEventListener('close', () => {
+      removePlantTourIframe();
+
+      const focusTarget = lastVideoOpener || logicalFocusTarget;
+      if (focusTarget && typeof focusTarget.focus === 'function') {
+        focusTarget.focus({ preventScroll: true });
+      }
+    });
+
+    if (!getSessionValue(PLANT_TOUR_SESSION_KEY)) {
+      autoInviteOpen = true;
+      window.setTimeout(() => {
+        openDialog(plantTourInviteDialog);
+        if (plantTourInviteCloseBtn) {
+          plantTourInviteCloseBtn.focus();
+        }
+      }, 220);
+    }
+  }
+
   // --- Intersection Observer (Fade-in Animations) ---
   const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -40px 0px' };
   const observer = new IntersectionObserver((entries) => {
