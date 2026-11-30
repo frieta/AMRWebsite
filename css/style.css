@@ -888,18 +888,48 @@ body.modal-open { overflow: hidden; }
   line-height: 1.4;
   color: var(--mid-gray);
 }
-.plant-tour-quality-note {
-  margin-top: 0.85rem;
-  margin-bottom: 0.6rem;
-  padding: 0.75rem 0.9rem;
+.plant-tour-quality-popup {
+  position: absolute;
+  top: 4.1rem;
+  right: 1rem;
+  z-index: 3;
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  width: min(92%, 460px);
+  padding: 0.75rem 0.85rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--off-white);
+  box-shadow: var(--shadow-sm);
   color: var(--text);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.plant-tour-quality-popup.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.plant-tour-quality-popup p {
+  margin: 0;
   font-size: 0.84rem;
   line-height: 1.45;
+  color: var(--text);
 }
-.plant-tour-quality-note strong {
+.plant-tour-quality-popup strong {
+  color: var(--primary-dark);
+}
+.plant-tour-quality-popup-close {
+  border: 0;
+  background: transparent;
+  color: var(--mid-gray);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.plant-tour-quality-popup-close:hover {
   color: var(--primary-dark);
 }
 .plant-tour-video-card {
@@ -979,6 +1009,11 @@ body.modal-open { overflow: hidden; }
   .plant-tour-dialog-actions .btn {
     width: 100%;
     justify-content: center;
+  }
+  .plant-tour-quality-popup {
+    top: 3.55rem;
+    right: 0.65rem;
+    width: calc(100% - 1.3rem);
   }
 }
 

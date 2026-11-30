@@ -280,6 +280,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const plantTourVideoCloseBtn = document.getElementById('plantTourVideoCloseBtn');
   const plantTourVideoWrap = document.getElementById('plantTourVideoWrap');
   const plantTourDialogFallbackNote = document.getElementById('plantTourDialogFallbackNote');
+  const plantTourQualityPopup = document.getElementById('plantTourQualityPopup');
+  const plantTourQualityPopupCloseBtn = document.getElementById('plantTourQualityPopupCloseBtn');
 
   if (
     isHomePage &&
@@ -294,6 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastVideoOpener = null;
     let autoInviteOpen = false;
     let suppressInviteFocusReturn = false;
+    let qualityPopupTimer = null;
 
     const getSessionValue = (key) => {
       try {
@@ -379,14 +382,41 @@ document.addEventListener('DOMContentLoaded', () => {
       plantTourVideoWrap.replaceChildren();
     };
 
+    const hideQualityPopup = () => {
+      if (!plantTourQualityPopup) return;
+      plantTourQualityPopup.classList.remove('is-visible');
+      plantTourQualityPopup.hidden = true;
+      if (qualityPopupTimer) {
+        window.clearTimeout(qualityPopupTimer);
+        qualityPopupTimer = null;
+      }
+    };
+
+    const showQualityPopup = () => {
+      if (!plantTourQualityPopup) return;
+      if (qualityPopupTimer) {
+        window.clearTimeout(qualityPopupTimer);
+        qualityPopupTimer = null;
+      }
+      plantTourQualityPopup.hidden = false;
+      window.requestAnimationFrame(() => {
+        plantTourQualityPopup.classList.add('is-visible');
+      });
+      qualityPopupTimer = window.setTimeout(() => {
+        hideQualityPopup();
+      }, 5500);
+    };
+
     const openPlantTourVideo = ({ opener = null } = {}) => {
       lastVideoOpener = opener || lastVideoOpener;
       createPlantTourIframe();
+      showQualityPopup();
       openDialog(plantTourVideoDialog);
       if (plantTourVideoCloseBtn) plantTourVideoCloseBtn.focus();
     };
 
     const closePlantTourVideo = () => {
+      hideQualityPopup();
       removePlantTourIframe();
       closeDialog(plantTourVideoDialog, 'closed');
     };
@@ -432,6 +462,10 @@ document.addEventListener('DOMContentLoaded', () => {
       plantTourVideoCloseBtn.addEventListener('click', closePlantTourVideo);
     }
 
+    if (plantTourQualityPopupCloseBtn) {
+      plantTourQualityPopupCloseBtn.addEventListener('click', hideQualityPopup);
+    }
+
     plantTourInviteDialog.addEventListener('cancel', () => {
       markInviteHandled();
     });
@@ -457,6 +491,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     plantTourVideoDialog.addEventListener('close', () => {
+      hideQualityPopup();
       removePlantTourIframe();
 
       const focusTarget = lastVideoOpener || logicalFocusTarget;
