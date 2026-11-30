@@ -890,8 +890,8 @@ body.modal-open { overflow: hidden; }
 }
 .plant-tour-quality-popup {
   position: absolute;
-  top: 4.1rem;
-  right: 1rem;
+  top: 50%;
+  left: 50%;
   z-index: 3;
   display: flex;
   gap: 0.65rem;
@@ -904,12 +904,12 @@ body.modal-open { overflow: hidden; }
   box-shadow: var(--shadow-sm);
   color: var(--text);
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translate(-50%, calc(-50% - 6px));
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 .plant-tour-quality-popup.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(-50%, -50%);
 }
 .plant-tour-quality-popup p {
   margin: 0;
@@ -1011,9 +1011,7 @@ body.modal-open { overflow: hidden; }
     justify-content: center;
   }
   .plant-tour-quality-popup {
-    top: 3.55rem;
-    right: 0.65rem;
-    width: calc(100% - 1.3rem);
+    width: min(92%, 460px);
   }
 }
 
