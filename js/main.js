@@ -280,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const plantTourVideoCloseBtn = document.getElementById('plantTourVideoCloseBtn');
   const plantTourVideoWrap = document.getElementById('plantTourVideoWrap');
   const plantTourVideoShell = document.getElementById('plantTourVideoShell');
+  const plantTourRotateHint = document.getElementById('plantTourRotateHint');
   const plantTourDialogFallbackNote = document.getElementById('plantTourDialogFallbackNote');
   const plantTourQualityPopup = document.getElementById('plantTourQualityPopup');
   const plantTourQualityPopupCloseBtn = document.getElementById('plantTourQualityPopupCloseBtn');
@@ -299,6 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let suppressInviteFocusReturn = false;
     let qualityPopupTimer = null;
     let fullscreenEnteredByFeature = false;
+    let orientationLockedByFeature = false;
 
     const getSessionValue = (key) => {
       try {
@@ -424,6 +426,77 @@ document.addEventListener('DOMContentLoaded', () => {
       return window.matchMedia('(max-width: 768px)').matches || window.matchMedia('(pointer: coarse)').matches;
     };
 
+    const isPortraitOrientation = () => {
+      return window.matchMedia('(orientation: portrait)').matches;
+    };
+
+    const updateRotateHint = () => {
+      if (!plantTourRotateHint) return;
+      const shouldShow =
+        Boolean(plantTourVideoDialog.open)
+        && isMobileVideoLayout()
+        && isPortraitOrientation()
+        && !(fullscreenEnteredByFeature && orientationLockedByFeature);
+
+      plantTourRotateHint.hidden = !shouldShow;
+    };
+
+    const releaseOrientationLock = () => {
+      if (!orientationLockedByFeature) return;
+      orientationLockedByFeature = false;
+
+      const unlock =
+        screen.orientation?.unlock?.bind(screen.orientation)
+        || null;
+
+      if (!unlock) {
+        updateRotateHint();
+        return;
+      }
+
+      try {
+        unlock();
+      } catch {
+        // Ignore unlock failures and keep modal close flow.
+      }
+
+      updateRotateHint();
+    };
+
+    const tryLockLandscapeOrientation = () => {
+      if (!isMobileVideoLayout()) {
+        orientationLockedByFeature = false;
+        updateRotateHint();
+        return;
+      }
+
+      if (!screen.orientation || typeof screen.orientation.lock !== 'function') {
+        orientationLockedByFeature = false;
+        updateRotateHint();
+        return;
+      }
+
+      try {
+        const maybePromise = screen.orientation.lock('landscape');
+        if (maybePromise && typeof maybePromise.then === 'function') {
+          maybePromise.then(() => {
+            orientationLockedByFeature = true;
+            updateRotateHint();
+          }).catch(() => {
+            orientationLockedByFeature = false;
+            updateRotateHint();
+          });
+          return;
+        }
+
+        orientationLockedByFeature = true;
+      } catch {
+        orientationLockedByFeature = false;
+      }
+
+      updateRotateHint();
+    };
+
     const requestFullscreenForShell = () => {
       if (!plantTourVideoShell || !isMobileVideoLayout()) return;
 
@@ -440,14 +513,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (maybePromise && typeof maybePromise.then === 'function') {
           maybePromise.then(() => {
             fullscreenEnteredByFeature = true;
+            tryLockLandscapeOrientation();
           }).catch(() => {
             fullscreenEnteredByFeature = false;
+            orientationLockedByFeature = false;
+            updateRotateHint();
           });
         } else {
           fullscreenEnteredByFeature = true;
+          tryLockLandscapeOrientation();
         }
       } catch {
         fullscreenEnteredByFeature = false;
+        orientationLockedByFeature = false;
+        updateRotateHint();
       }
     };
 
@@ -456,6 +535,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const fsElement = document.fullscreenElement || document.webkitFullscreenElement || null;
       if (fsElement && fsElement !== plantTourVideoShell) {
         fullscreenEnteredByFeature = false;
+        releaseOrientationLock();
         return;
       }
 
@@ -466,6 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
         || null;
 
       fullscreenEnteredByFeature = false;
+      releaseOrientationLock();
 
       if (!exit) return;
 
@@ -483,17 +564,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const openPlantTourVideo = ({ opener = null } = {}) => {
       lastVideoOpener = opener || lastVideoOpener;
+      fullscreenEnteredByFeature = false;
+      orientationLockedByFeature = false;
       createPlantTourIframe();
       showQualityPopup();
       openDialog(plantTourVideoDialog);
       updatePlantTourVideoSize();
+      updateRotateHint();
       if (plantTourVideoCloseBtn) plantTourVideoCloseBtn.focus();
     };
 
     const closePlantTourVideo = () => {
       exitFeatureFullscreen();
+      releaseOrientationLock();
       hideQualityPopup();
       removePlantTourIframe();
+      updateRotateHint();
       closeDialog(plantTourVideoDialog, 'closed');
     };
 
@@ -570,8 +656,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     plantTourVideoDialog.addEventListener('close', () => {
       exitFeatureFullscreen();
+      releaseOrientationLock();
       hideQualityPopup();
       removePlantTourIframe();
+      updateRotateHint();
 
       const focusTarget = lastVideoOpener || logicalFocusTarget;
       if (focusTarget && typeof focusTarget.focus === 'function') {
@@ -580,6 +668,24 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('resize', updatePlantTourVideoSize, { passive: true });
+    window.addEventListener('resize', updateRotateHint, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      updatePlantTourVideoSize();
+      updateRotateHint();
+    }, { passive: true });
+
+    const handleFullscreenStateChange = () => {
+      const fsElement = document.fullscreenElement || document.webkitFullscreenElement || null;
+      if (fsElement !== plantTourVideoShell) {
+        fullscreenEnteredByFeature = false;
+        releaseOrientationLock();
+      }
+      updatePlantTourVideoSize();
+      updateRotateHint();
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenStateChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenStateChange);
 
     if (!getSessionValue(PLANT_TOUR_SESSION_KEY)) {
       autoInviteOpen = true;

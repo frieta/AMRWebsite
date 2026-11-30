@@ -932,6 +932,18 @@ body.modal-open { overflow: hidden; }
 .plant-tour-quality-popup-close:hover {
   color: var(--primary-dark);
 }
+.plant-tour-rotate-hint {
+  margin: 0.1rem auto 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--white);
+  font-size: 0.73rem;
+  line-height: 1.3;
+  text-align: center;
+  width: fit-content;
+  max-width: 100%;
+}
 .plant-tour-video-card {
   max-width: 960px;
   display: flex;
@@ -1037,6 +1049,9 @@ body.modal-open { overflow: hidden; }
   }
   .plant-tour-quality-popup {
     width: min(92%, 460px);
+  }
+  .plant-tour-rotate-hint {
+    font-size: 0.7rem;
   }
 }
 
